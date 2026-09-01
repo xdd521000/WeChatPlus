@@ -76,7 +76,7 @@ static NSString * const kPrefsDomain = @"com.llld.wechatplus";
 
     // Hint
     UILabel *hint = [[UILabel alloc] initWithFrame:CGRectMake(margin + 4, (save.frame.origin.y + save.frame.size.height) + 14, cardW - 8, 90)];
-    hint.text = @"在群聊输入触发关键词发送，自动@所有人（普通成员也可用）\n@所有人功能受微信权限限制，群主/管理员不受影响\n非人工操作有风控风险，请谨慎使用";
+        hint.text = @"输入指令+文字发送 = 艾特全体\n引用某人消息+指令+文字 = 艾特引用消息的那个人\n指令本身不会发出去，自定义关键词可改";
     hint.font = [UIFont systemFontOfSize:12];
     hint.textColor = [UIColor grayColor];
     hint.numberOfLines = 4;

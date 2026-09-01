@@ -59,7 +59,7 @@ static void newAddMsg(id self, SEL _cmd, id arg1, id msgWrap) {
             // Plain-text command (no quote): at-all + content.
             NSString *quoteText = [content substringFromIndex:atCmd.length];
             quoteText = [quoteText stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-            [AnonymousAtHooks sendPlainTextInChat:[AnonymousAtHooks currentChatVC] text:quoteText];
+            [AnonymousAtHooks triggerAtAllInChat:[AnonymousAtHooks currentChatVC] text:quoteText];
             return; // swallow the command text
         }
         // Quoted-reply command is handled at send time in AnonymousAtHooks (newAsyncSend rewrite).
