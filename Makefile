@@ -6,7 +6,7 @@ export INSTALL_TARGET_PROCESSES = WeChat
 include $(THEOS)/makefiles/common.mk
 
 TWEAK_NAME = WeChatPlus
-WeChatPlus_FILES = Tweak.m Core/WeChatConfig.m Hooks/GroupPat/GroupPatHooks.m Hooks/WeChatPlusSettings/WeChatPlusSettingsViewController.m Hooks/WeChatPlusSettings/WeChatPlusMainViewController.m Hooks/SpiderMan/SpiderManHooks.m Hooks/SpiderMan/MJRenderer.m Hooks/SpiderMan/SpiderManSettingsViewController.m WCPluginsAdapter.m
+WeChatPlus_FILES = Tweak.m Core/WeChatConfig.m Hooks/GroupPat/GroupPatHooks.m Hooks/WeChatPlusSettings/WeChatPlusSettingsViewController.m Hooks/WeChatPlusSettings/WeChatPlusMainViewController.m Hooks/SpiderMan/SpiderManHooks.m Hooks/SpiderMan/MJRenderer.m Hooks/SpiderMan/SpiderManSettingsViewController.m Hooks/RedPacket/RedPacketHooks.m Hooks/RedPacket/RedPacketSettingsViewController.m Hooks/CommonFeatures/CommonFeaturesViewController.m Hooks/CommonFeatures/AnonymousAtSettingsViewController.m Hooks/CommonFeatures/AnonymousAtHooks.m WCPluginsAdapter.m
 WeChatPlus_CFLAGS = -fobjc-arc
 WeChatPlus_FRAMEWORKS = Foundation UIKit AVFoundation CoreImage Metal MetalKit QuartzCore
 
