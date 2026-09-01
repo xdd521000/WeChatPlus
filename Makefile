@@ -1,0 +1,24 @@
+export TARGET := iphone:clang:latest:16.0
+export ARCHS = arm64 arm64e
+export THEOS_PACKAGE_SCHEME = rootless
+export INSTALL_TARGET_PROCESSES = WeChat
+
+include $(THEOS)/makefiles/common.mk
+
+TWEAK_NAME = WeChatPlus
+WeChatPlus_FILES = Tweak.m Core/WeChatConfig.m Hooks/GroupPat/GroupPatHooks.m Hooks/WeChatPlusSettings/WeChatPlusSettingsViewController.m WCPluginsAdapter.m
+WeChatPlus_CFLAGS = -fobjc-arc
+WeChatPlus_FRAMEWORKS = Foundation UIKit
+
+include $(THEOS_MAKE_PATH)/tweak.mk
+
+BUNDLE_NAME = WeChatPlusPrefs
+WeChatPlusPrefs_FILES = WeChatPlusPrefs.m
+WeChatPlusPrefs_INSTALL_PATH = /Library/PreferenceBundles
+WeChatPlusPrefs_FRAMEWORKS = UIKit
+
+include $(THEOS_MAKE_PATH)/bundle.mk
+
+internal-stage::
+	$(ECHO_NOTHING)mkdir -p $(THEOS_STAGING_DIR)/Library/PreferenceLoader/Preferences$(ECHO_END)
+	$(ECHO_NOTHING)cp entry.plist $(THEOS_STAGING_DIR)/Library/PreferenceLoader/Preferences/WeChatPlusPrefs.plist$(ECHO_END)

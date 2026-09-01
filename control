@@ -1,0 +1,9 @@
+Package: com.llld.wechatplus
+Name: 小叮当拍一拍全部
+Version: 0.2.0
+Architecture: iphoneos-arm64
+Description: 微信群聊批量拍一拍全部成员
+Maintainer: llld
+Author: llld
+Section: Tweaks
+Depends: mobilesubstrate
