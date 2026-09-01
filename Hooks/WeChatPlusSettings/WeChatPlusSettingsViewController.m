@@ -16,7 +16,7 @@ static NSString * const kPrefsDomain = @"com.llld.wechatplus";
     // --- Group card: settings rows ---
     CGFloat cardW = w - margin * 2;
     CGFloat rowH = 50;
-    UIView *card = [[UIView alloc] initWithFrame:CGRectMake(margin, 20, cardW, rowH * 4)];
+    UIView *card = [[UIView alloc] initWithFrame:CGRectMake(margin, 120, cardW, rowH * 4)];
     card.backgroundColor = [UIColor whiteColor];
     card.layer.cornerRadius = 12;
     card.clipsToBounds = YES;
@@ -84,11 +84,11 @@ static NSString * const kPrefsDomain = @"com.llld.wechatplus";
     [self.view addSubview:save];
 
     // --- Hint ---
-    UILabel *hint = [[UILabel alloc] initWithFrame:CGRectMake(margin + 4, (save.frame.origin.y + save.frame.size.height) + 14, cardW - 8, 60)];
-    hint.text = @"在群聊输入框输入关键词并发送，自动对群成员逐个拍一拍（跳过自己）。\n大群 + 间隔太小可能有风险，如果闪退就调大间隔或减人数。";
+    UILabel *hint = [[UILabel alloc] initWithFrame:CGRectMake(margin + 4, (save.frame.origin.y + save.frame.size.height) + 14, cardW - 8, 80)];
+    hint.text = @"触发关键词：可以自定义设置指令\n拍一拍间隔：建议不要超过 0.3（因为下面我没有测试）\n人数上限：个人建议不要超过 100";
     hint.font = [UIFont systemFontOfSize:12];
     hint.textColor = [UIColor grayColor];
-    hint.numberOfLines = 3;
+    hint.numberOfLines = 4;
     [self.view addSubview:hint];
 
     // --- Version ---
