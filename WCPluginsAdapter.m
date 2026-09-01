@@ -49,7 +49,7 @@
         id model = [[modelCls alloc] init];
         if (!model) return;
         [model setValue:myTitle forKey:@"title"];
-        [model setValue:@"0.2.0" forKey:@"version"];
+        [model setValue:@"0.3.0" forKey:@"version"];
         // controller must be the class NAME string (same as other plugins).
         [model setValue:@"WeChatPlusMainViewController" forKey:@"controller"];
         [model setValue:@YES forKey:@"isController"];

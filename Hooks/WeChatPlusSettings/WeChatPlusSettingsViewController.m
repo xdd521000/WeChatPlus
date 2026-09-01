@@ -7,7 +7,7 @@ static NSString * const kPrefsDomain = @"com.llld.wechatplus";
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.title = @"小叮当拍一拍全部";
+    self.title = @"拍一拍";
     self.view.backgroundColor = [UIColor systemGroupedBackgroundColor];
 
     CGFloat w = self.view.bounds.size.width;
@@ -93,7 +93,7 @@ static NSString * const kPrefsDomain = @"com.llld.wechatplus";
 
     // --- Version ---
     UILabel *ver = [[UILabel alloc] initWithFrame:CGRectMake(0, self.view.bounds.size.height - 70, w, 24)];
-    ver.text = @"版本 0.2.0";
+    ver.text = @"版本 0.3.0";
     ver.textAlignment = NSTextAlignmentCenter;
     ver.font = [UIFont systemFontOfSize:12];
     ver.textColor = [UIColor grayColor];
