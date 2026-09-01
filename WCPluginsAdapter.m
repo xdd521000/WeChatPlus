@@ -51,7 +51,7 @@
         [model setValue:myTitle forKey:@"title"];
         [model setValue:@"0.2.0" forKey:@"version"];
         // controller must be the class NAME string (same as other plugins).
-        [model setValue:@"WeChatPlusSettingsViewController" forKey:@"controller"];
+        [model setValue:@"WeChatPlusMainViewController" forKey:@"controller"];
         [model setValue:@YES forKey:@"isController"];
         [plugins addObject:model];
     } @catch (NSException *e) {
