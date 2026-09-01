@@ -87,13 +87,15 @@ static NSString * const kPrefsDomain = @"com.llld.wechatplus";
     hint.numberOfLines = 4;
     [self.view addSubview:hint];
 
-    // Version
-    UILabel *ver = [[UILabel alloc] initWithFrame:CGRectMake(0, self.view.bounds.size.height - 70, w, 24)];
-    ver.text = @"版本 0.3.0";
-    ver.textAlignment = NSTextAlignmentCenter;
-    ver.font = [UIFont systemFontOfSize:12];
-    ver.textColor = [UIColor grayColor];
-    [self.view addSubview:ver];
+    // Source note
+    UILabel *src = [[UILabel alloc] initWithFrame:CGRectMake(margin + 4, (hint.frame.origin.y + hint.frame.size.height) + 8, cardW - 8, 20)];
+    src.text = @"此功能是在github开源下载.作者未知";
+    src.font = [UIFont systemFontOfSize:12];
+    src.textColor = [UIColor grayColor];
+    src.textAlignment = NSTextAlignmentCenter;
+    [self.view addSubview:src];
+
+
 }
 
 - (UILabel *)statusLabel {

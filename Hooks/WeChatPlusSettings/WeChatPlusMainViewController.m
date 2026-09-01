@@ -61,6 +61,14 @@
     spiderArrow.font = [UIFont systemFontOfSize:22];
     spiderArrow.textColor = [UIColor lightGrayColor];
     [card addSubview:spiderArrow];
+
+    // Version at bottom of the entry page
+    UILabel *ver = [[UILabel alloc] initWithFrame:CGRectMake(0, self.view.bounds.size.height - 70, w, 24)];
+    ver.text = @"版本 0.3.0";
+    ver.textAlignment = NSTextAlignmentCenter;
+    ver.font = [UIFont systemFontOfSize:12];
+    ver.textColor = [UIColor grayColor];
+    [self.view addSubview:ver];
 }
 
 - (void)openPatSettings {

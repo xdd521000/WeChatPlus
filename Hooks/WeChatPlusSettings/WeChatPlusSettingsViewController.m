@@ -91,13 +91,7 @@ static NSString * const kPrefsDomain = @"com.llld.wechatplus";
     hint.numberOfLines = 4;
     [self.view addSubview:hint];
 
-    // --- Version ---
-    UILabel *ver = [[UILabel alloc] initWithFrame:CGRectMake(0, self.view.bounds.size.height - 70, w, 24)];
-    ver.text = @"版本 0.3.0";
-    ver.textAlignment = NSTextAlignmentCenter;
-    ver.font = [UIFont systemFontOfSize:12];
-    ver.textColor = [UIColor grayColor];
-    [self.view addSubview:ver];
+
 }
 
 - (void)addRowToCard:(UIView *)card index:(NSInteger)index label:(NSString *)label control:(UIView *)control {
