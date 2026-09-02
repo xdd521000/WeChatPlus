@@ -104,7 +104,6 @@ static void logPat(NSString *msg) {
     ((void (*)(id, SEL, id))objc_msgSend)(wrap, NSSelectorFromString(@"setChatUserName:"), roomID);
     ((void (*)(id, SEL, unsigned long long))objc_msgSend)(wrap, NSSelectorFromString(@"setScene:"), scene);
     ((void (*)(id, SEL, unsigned long long))objc_msgSend)(wrap, NSSelectorFromString(@"setStatus:"), (unsigned long long)0);
-
     SEL sel = NSSelectorFromString(@"sendPat:");
     if (![g_patMgr respondsToSelector:sel]) {
         logPat(@"sendPat fail: no sendPat: selector");
@@ -117,28 +116,6 @@ static void logPat(NSString *msg) {
 
 + (BOOL)sendPatToUsername:(NSString *)username inRoom:(NSString *)roomID fromUser:(NSString *)fromUser {
     return [self sendPatToUsername:username inRoom:roomID fromUser:fromUser scene:2];
-}
-
-+ (void)patFriend:(NSString *)peerID times:(NSInteger)times {
-    logPat([NSString stringWithFormat:@"patFriend: peer=%@ times=%ld", peerID, (long)times]);
-    if (!g_patMgr || peerID.length == 0 || times <= 0) {
-        return;
-    }
-    NSString *selfName = [self selfUsername];
-    logPat([NSString stringWithFormat:@"patFriend: self=%@", selfName]);
-    NSString *peer = [peerID copy];
-    NSString *from = [selfName copy];
-    // Safety cap so a misconfiguration cannot spam forever.
-    NSInteger total = MIN(times, 300);
-    double interval = [WeChatConfig doubleForKey:@"patC2CInterval" defaultValue:0.2];
-    for (NSInteger i = 0; i < total; i++) {
-        int64_t delay = (int64_t)((i + 1) * interval * NSEC_PER_SEC);
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, delay),
-                       dispatch_get_main_queue(), ^{
-            [self sendPatToUsername:peer inRoom:peer fromUser:from scene:1];
-        });
-    }
-    logPat([NSString stringWithFormat:@"patFriend: scheduled=%ld interval=%.2f", (long)total, interval]);
 }
 
 + (void)patAllInRoom:(NSString *)roomID {
@@ -174,5 +151,6 @@ static void logPat(NSString *msg) {
     }
     logPat([NSString stringWithFormat:@"patAllInRoom: scheduled=%ld (interval %.2f)", (long)sent, [WeChatConfig doubleForKey:@"patInterval" defaultValue:0.5]]);
 }
+
 
 @end
