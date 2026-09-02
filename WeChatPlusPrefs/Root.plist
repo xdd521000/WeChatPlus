@@ -60,54 +60,10 @@
 			<key>label</key>
 			<string>人数上限</string>
 		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<false/>
-			<key>defaults</key>
-			<string>com.llld.wechatplus</string>
-			<key>key</key>
-			<string>mjEnabled</string>
-			<key>label</key>
-			<string>蜘蛛侠弹窗总开关</string>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSEditTextCell</string>
-			<key>default</key>
-			<string>mj</string>
-			<key>defaults</key>
-			<string>com.llld.wechatplus</string>
-			<key>key</key>
-			<string>mjCommand</string>
-			<key>label</key>
-			<string>蜘蛛侠触发关键词</string>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<false/>
-			<key>defaults</key>
-			<string>com.llld.wechatplus</string>
-			<key>key</key>
-			<string>redEnabled</string>
-			<key>label</key>
-			<string>红包总开关</string>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSEditTextCell</string>
-			<key>default</key>
-			<string>0.5</string>
-			<key>defaults</key>
-			<string>com.llld.wechatplus</string>
-			<key>key</key>
-			<string>redDelay</string>
-			<key>label</key>
-			<string>抢红包延迟(秒)</string>
-		</dict>
+
+
+
+
 	</array>
 </dict>
 </plist>

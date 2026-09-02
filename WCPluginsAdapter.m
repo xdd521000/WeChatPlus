@@ -1,7 +1,7 @@
 #import "WCPluginsAdapter.h"
 #import <objc/message.h>
 
-// wcplugins plugin model (verified via runtime probe):
+// wcplugins plugin model:
 //   WCPluginModel: key/title/version/controller(NSString class name)/isController
 //   WCPluginsMgr.plugins : NSMutableArray<WCPluginModel>
 // Register by building a WCPluginModel directly and appending it.
