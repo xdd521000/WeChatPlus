@@ -5,7 +5,6 @@
 
 static id g_patMgr = nil;
 static id g_contactMgr = nil;
-static BOOL g_bulkPatting = NO;
 
 static void logPat(NSString *msg) {
     NSString *path = [[NSHomeDirectory() stringByAppendingPathComponent:@"Documents/wechatplus_log.txt"] copy];
@@ -21,9 +20,6 @@ static void logPat(NSString *msg) {
 }
 
 @implementation GroupPatHooks
-
-+ (BOOL)isBulkPatting { return g_bulkPatting; }
-+ (void)setBulkPatting:(BOOL)value { g_bulkPatting = value; }
 
 + (void)setPatMgr:(id)mgr { g_patMgr = mgr; logPat([NSString stringWithFormat:@"setPatMgr: %@", mgr]); }
 + (void)setContactMgr:(id)mgr { g_contactMgr = mgr; logPat([NSString stringWithFormat:@"setContactMgr: %@", mgr]); }
@@ -84,13 +80,14 @@ static void logPat(NSString *msg) {
 
 #pragma mark - Send pat
 
-+ (BOOL)sendPatToUsername:(NSString *)username inRoom:(NSString *)roomID fromUser:(NSString *)fromUser {
++ (BOOL)sendPatToUsername:(NSString *)username inRoom:(NSString *)roomID fromUser:(NSString *)fromUser scene:(unsigned long long)scene {
     if (!g_patMgr || username.length == 0 || roomID.length == 0) {
         logPat([NSString stringWithFormat:@"sendPat fail (no mgr/user/room) u=%@ r=%@", username, roomID]);
         return NO;
     }
     // Build a SendPatWrap exactly like WeChat does (verified live): fromUserName
-    // (self) is required, scene = 2, key = <patted>_<chat>_0.
+    // (self) is required, key is auto-generated. Group chat: scene = 2, chat = room id.
+    // Private chat: scene = 1, chat = the friend's wxid (same as pattedUserName).
     Class wrapCls = NSClassFromString(@"SendPatWrap");
     if (!wrapCls) {
         logPat(@"sendPat fail: no SendPatWrap class");
@@ -105,7 +102,7 @@ static void logPat(NSString *msg) {
     }
     ((void (*)(id, SEL, id))objc_msgSend)(wrap, NSSelectorFromString(@"setPattedUserName:"), username);
     ((void (*)(id, SEL, id))objc_msgSend)(wrap, NSSelectorFromString(@"setChatUserName:"), roomID);
-    ((void (*)(id, SEL, unsigned long long))objc_msgSend)(wrap, NSSelectorFromString(@"setScene:"), (unsigned long long)2);
+    ((void (*)(id, SEL, unsigned long long))objc_msgSend)(wrap, NSSelectorFromString(@"setScene:"), scene);
     ((void (*)(id, SEL, unsigned long long))objc_msgSend)(wrap, NSSelectorFromString(@"setStatus:"), (unsigned long long)0);
 
     SEL sel = NSSelectorFromString(@"sendPat:");
@@ -114,8 +111,34 @@ static void logPat(NSString *msg) {
         return NO;
     }
     BOOL ok = ((BOOL (*)(id, SEL, id))objc_msgSend)(g_patMgr, sel, wrap);
-    logPat([NSString stringWithFormat:@"sendPat u=%@ r=%@ from=%@ ok=%d", username, roomID, fromUser, ok]);
+    logPat([NSString stringWithFormat:@"sendPat u=%@ r=%@ from=%@ scene=%llu ok=%d", username, roomID, fromUser, scene, ok]);
     return ok;
+}
+
++ (BOOL)sendPatToUsername:(NSString *)username inRoom:(NSString *)roomID fromUser:(NSString *)fromUser {
+    return [self sendPatToUsername:username inRoom:roomID fromUser:fromUser scene:2];
+}
+
++ (void)patFriend:(NSString *)peerID times:(NSInteger)times {
+    logPat([NSString stringWithFormat:@"patFriend: peer=%@ times=%ld", peerID, (long)times]);
+    if (!g_patMgr || peerID.length == 0 || times <= 0) {
+        return;
+    }
+    NSString *selfName = [self selfUsername];
+    logPat([NSString stringWithFormat:@"patFriend: self=%@", selfName]);
+    NSString *peer = [peerID copy];
+    NSString *from = [selfName copy];
+    // Safety cap so a misconfiguration cannot spam forever.
+    NSInteger total = MIN(times, 300);
+    double interval = [WeChatConfig doubleForKey:@"patC2CInterval" defaultValue:0.2];
+    for (NSInteger i = 0; i < total; i++) {
+        int64_t delay = (int64_t)((i + 1) * interval * NSEC_PER_SEC);
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, delay),
+                       dispatch_get_main_queue(), ^{
+            [self sendPatToUsername:peer inRoom:peer fromUser:from scene:1];
+        });
+    }
+    logPat([NSString stringWithFormat:@"patFriend: scheduled=%ld interval=%.2f", (long)total, interval]);
 }
 
 + (void)patAllInRoom:(NSString *)roomID {
@@ -123,8 +146,6 @@ static void logPat(NSString *msg) {
     if (!g_patMgr || roomID.length == 0) {
         return;
     }
-    // WeChat objects and UI must be used on the main thread. Send one by one
-    // with a small delay on the main queue (does not block the UI).
     NSArray<NSString *> *members = [self memberUsernamesOfRoom:roomID];
     if (members.count == 0) {
         logPat(@"patAllInRoom: no members");
@@ -148,10 +169,10 @@ static void logPat(NSString *msg) {
         int64_t delay = (int64_t)(sent * interval * NSEC_PER_SEC);
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, delay),
                        dispatch_get_main_queue(), ^{
-            [self sendPatToUsername:u inRoom:room fromUser:from];
+            [self sendPatToUsername:u inRoom:room fromUser:from scene:2];
         });
     }
-    logPat([NSString stringWithFormat:@"patAllInRoom: scheduled=%ld (1s gap)", (long)sent]);
+    logPat([NSString stringWithFormat:@"patAllInRoom: scheduled=%ld (interval %.2f)", (long)sent, [WeChatConfig doubleForKey:@"patInterval" defaultValue:0.5]]);
 }
 
 @end

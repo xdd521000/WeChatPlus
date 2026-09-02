@@ -19,31 +19,48 @@ static void newContactInit(id self, SEL _cmd) {
 }
 
 
-// Text message sending entry. If the content is our trigger command, swallow it
-// and pat everyone in the group instead.
+// Text message sending entry. If the content is our trigger command, swallow it:
+//   - in a group chat  -> pat every member
+//   - only group chats are supported
 static void (*origAddMsg)(id, SEL, id, id);
 static void newAddMsg(id self, SEL _cmd, id arg1, id msgWrap) {
     NSString *content = nil;
     @try { content = [msgWrap valueForKey:@"m_nsContent"]; } @catch (NSException *e) {}
-    if ([WeChatConfig boolForKey:@"patAllEnabled" defaultValue:YES] && content.length > 0) {
-        NSString *cmd = [WeChatConfig stringForKey:@"patCommand" defaultValue:@"拍拍全部"];
-        BOOL isCmd = (cmd.length > 0 && [content isEqualToString:cmd]) ||
-                     [content isEqualToString:@"拍一拍全部"] ||
-                     [content isEqualToString:@"/patall"];
-        if (isCmd) {
-            NSString *roomID = nil;
-            @try { roomID = [msgWrap valueForKey:@"m_nsToUsr"]; } @catch (NSException *e) {}
-            if (roomID.length > 0 && [roomID hasSuffix:@"@chatroom"]) {
-                [GroupPatHooks patAllInRoom:roomID];
-                return; // swallow the command text
-            }
-        }
+    if (content.length == 0) {
+        if (origAddMsg) origAddMsg(self, _cmd, arg1, msgWrap);
+        return;
     }
+    NSString *cmd = [WeChatConfig stringForKey:@"patCommand" defaultValue:@"拍拍全部"];
+    BOOL isCmd = (cmd.length > 0 && [content isEqualToString:cmd]) ||
+                 [content isEqualToString:@"拍一拍全部"] ||
+                 [content isEqualToString:@"/patall"];
+    if (!isCmd) {
+        if (origAddMsg) origAddMsg(self, _cmd, arg1, msgWrap);
+        return;
+    }
+
+    NSString *roomID = nil;
+    @try { roomID = [msgWrap valueForKey:@"m_nsToUsr"]; } @catch (NSException *e) {}
+    if (roomID.length == 0) {
+        if (origAddMsg) origAddMsg(self, _cmd, arg1, msgWrap);
+        return;
+    }
+
+    BOOL masterOn = [WeChatConfig boolForKey:@"patAllEnabled" defaultValue:YES];
+    if (!masterOn) {
+        // master switch off: let the command go through as normal text
+        if (origAddMsg) origAddMsg(self, _cmd, arg1, msgWrap);
+        return;
+    }
+
+    BOOL isGroup = [roomID hasSuffix:@"@chatroom"];
+    if (isGroup) {
+        [GroupPatHooks patAllInRoom:roomID];
+        return; // swallow the command text
+    }
+    // Private chat: WeChat has no working private pat on this build; let text pass.
     if (origAddMsg) origAddMsg(self, _cmd, arg1, msgWrap);
 }
-
-
-// Register this plugin into wcplugins (WeChat plugin organizer).
 
 
 static void registerToWCPlugins(void) {
@@ -64,6 +81,7 @@ static void swizzleInstance(Class cls, SEL sel, IMP newImp, IMP *origOut) {
     *origOut = method_getImplementation(m);
     method_setImplementation(m, newImp);
 }
+
 
 static void tryInstall(void) {
     Class pm = NSClassFromString(@"SendPatMgr");
