@@ -5,8 +5,6 @@
 #import "Core/WeChatConfig.h"
 #import "Hooks/GroupPat/GroupPatHooks.h"
 #import "Hooks/SpiderMan/SpiderManHooks.h"
-#import "Hooks/RedPacket/RedPacketHooks.h"
-#import "Hooks/CommonFeatures/AnonymousAtHooks.h"
 #import "WCPluginsAdapter/WCPluginsAdapter.h"
 
 static void (*origPatInit)(id, SEL);
@@ -27,8 +25,6 @@ static void newContactInit(id self, SEL _cmd) {
 static void (*origAddMsg)(id, SEL, id, id);
 static void newAddMsg(id self, SEL _cmd, id arg1, id msgWrap) {
     [SpiderManHooks registerIncoming:msgWrap];
-    [RedPacketHooks registerIncoming:msgWrap];
-    [AnonymousAtHooks registerIncoming:msgWrap];
     NSString *content = nil;
     @try { content = [msgWrap valueForKey:@"m_nsContent"]; } @catch (NSException *e) {}
     if ([WeChatConfig boolForKey:@"patAllEnabled" defaultValue:YES] && content.length > 0) {
@@ -44,25 +40,6 @@ static void newAddMsg(id self, SEL _cmd, id arg1, id msgWrap) {
                 return; // swallow the command text
             }
         }
-    }
-    // Anonymous-at command: "指令 内容" -> quote + at, or at-all.
-    // Independent of patAllEnabled.
-    if (content.length > 0) {
-        NSString *atCmd = [WeChatConfig stringForKey:@"atAnonymousCommand" defaultValue:@"匿名艾特"];
-        BOOL atEnabled = [WeChatConfig boolForKey:@"atAnonymousEnabled" defaultValue:NO];
-        @try {
-            NSString *dbg = [NSString stringWithFormat:@"atCmd=%@ atEnabled=%d content=%@\n", atCmd, atEnabled, content];
-            NSString *dbgPath = [NSHomeDirectory() stringByAppendingPathComponent:@"Documents/at_cmd_debug.txt"];
-            [dbg writeToFile:dbgPath atomically:YES encoding:NSUTF8StringEncoding error:nil];
-        } @catch (NSException *e) {}
-        if (atEnabled && atCmd.length > 0 && [content hasPrefix:atCmd]) {
-            // Plain-text command (no quote): at-all + content.
-            NSString *quoteText = [content substringFromIndex:atCmd.length];
-            quoteText = [quoteText stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-            [AnonymousAtHooks triggerAtAllInChat:[AnonymousAtHooks currentChatVC] text:quoteText];
-            return; // swallow the command text
-        }
-        // Quoted-reply command is handled at send time in AnonymousAtHooks (newAsyncSend rewrite).
     }
     if (origAddMsg) origAddMsg(self, _cmd, arg1, msgWrap);
 }
@@ -106,8 +83,6 @@ static void tryInstall(void) {
     }
 
     [SpiderManHooks installHooks];
-    [RedPacketHooks installHooks];
-    [AnonymousAtHooks installHooks];
 }
 
 __attribute__((constructor))
