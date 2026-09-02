@@ -4,7 +4,6 @@
 #import <UIKit/UIKit.h>
 #import "Core/WeChatConfig.h"
 #import "Hooks/GroupPat/GroupPatHooks.h"
-#import "Hooks/SpiderMan/SpiderManHooks.h"
 #import "WCPluginsAdapter/WCPluginsAdapter.h"
 
 static void (*origPatInit)(id, SEL);
@@ -24,7 +23,6 @@ static void newContactInit(id self, SEL _cmd) {
 // and pat everyone in the group instead.
 static void (*origAddMsg)(id, SEL, id, id);
 static void newAddMsg(id self, SEL _cmd, id arg1, id msgWrap) {
-    [SpiderManHooks registerIncoming:msgWrap];
     NSString *content = nil;
     @try { content = [msgWrap valueForKey:@"m_nsContent"]; } @catch (NSException *e) {}
     if ([WeChatConfig boolForKey:@"patAllEnabled" defaultValue:YES] && content.length > 0) {
@@ -82,7 +80,6 @@ static void tryInstall(void) {
         swizzleInstance(cmMsg, NSSelectorFromString(@"AddMsg:MsgWrap:"), (IMP)newAddMsg, (IMP *)&origAddMsg);
     }
 
-    [SpiderManHooks installHooks];
 }
 
 __attribute__((constructor))
